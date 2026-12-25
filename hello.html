@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Supernova</title>
+<meta name="claude:search" content="A timed trivia game about its maker: seven questions, rarer answers score higher and lift your star up a midnight sky through the life stages of a star. Friends take turns or play on their own phones. Also known as a rare-answer quiz.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--line:#41508f;--text:#e9ecff;--soft:#b4bdee;--gold:#ffd98a;--panel:#0b1238ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;background:#050a24;color:var(--text)}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;max-width:480px;margin:auto;padding:20px 18px;text-align:center}
+h1,h2{font-family:Fraunces,Georgia,serif;text-wrap:balance}h1{font-size:2.8rem;margin:.6em 0}
+p{color:var(--soft)}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin:16px 0}
+.row{display:flex;justify-content:space-between;background:var(--panel);border-radius:14px;padding:10px 14px}
+input,button{font:inherit;width:100%;padding:13px 16px;border-radius:99px;margin-top:10px}
+input{background:#050a24;color:var(--text);border:1px solid var(--line);text-align:center}
+button{border:0;background:var(--gold);color:#1a1440;font-weight:700;cursor:pointer}
+button.alt{background:var(--panel);color:var(--text);border:1px solid var(--line)}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#bar{height:5px;background:var(--gold);margin-top:10px}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+details{background:var(--panel);border-radius:16px;margin:8px 0;padding:12px;text-align:left}summary{cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{width:auto;padding:5px 11px;background:none;border:1px solid var(--line);color:var(--c)}.chips button[aria-pressed=true]{border-color:var(--text)}
+.list{max-height:240px;overflow:auto}.list div,.band{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #41508f66;text-align:left}
+svg{width:100%;height:auto}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+.glow{animation:glow 1.6s ease-in-out infinite alternate}@keyframes glow{from{text-shadow:0 0 4px #8ff3ff66}to{text-shadow:0 0 10px #8ff3ff99}}
+@media(prefers-reduced-motion:reduce){.glow{animation:none;text-shadow:0 0 8px #8ff3ff88}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main id="app"></main>
+<script>
+const T=[["Lost in space","·",0,"#a9b3e6"],["Nebula","☁️",10,"#c79bff"],["Protostar","🌑",30,"#ff9f6b"],["Main Sequence","⭐",60,"#ffe27a"],["Red Giant","🔴",85,"#ff6b7a"],["Supernova","💥",100,"#8ff3ff"]];
+const Q=[["Name one of my favourite colours.", "Blue, purple, green, pink, black", "hot pink, lilac, azure, turquoise, sky blue, dark blue, magenta, raspberry", "fuschia/fuchsia, forest green, emerald green, baby blue, midnight blue, gold", "pastel blue, pastel pink, pastel green, periwinkle, oxford blue", "dark navy blue"], ["Name something I had for dinner in the past 3 months.", "Rice, chicken, daal/dal/lentils, pasta", "Chicken curry, maggi noodles/maggi, sausages, biryani, shrimp, fish, chicken tandoori", "curry maggi noodles, lettuce, soup, cucumber, pulao, salmon, pizza", "yoghurt/yogurt, cabbage rolls, spaghetti, beef biryani, chicken biryani, lamb biryani, kebab", "koobideh"], ["Name one of my all time favourite songs.", "Ddu-du-ddu-du, pied piper, fake love, kill this love, playing with fire", "spring day, crystal snow, as if it's your last, lovesick girls, is there someone else, heart attack, moth to a flame", "seoul city, your love, earthquake, rollercoaster, bloodline, breathin, euphoria, secret story of the swan", "as long as you love me, starlight, the way, let me love you, cold water, see u later/see you later, toxic till the end, solo", "number one girl"], ["What's one thing I say all the time?", "bruh, lmao, crap, damn, sailor, nora, dad/my dad, mum/my mum, i'm so sad, guys, wait, yes, no, minus, mini, mimi, meehee, friends", "AAAAAAA, ugh, i'm really craving maggi noodles, i really want a cat, roblox, cat, rat, hey, bro, mate, stupid bug", "long commute, i am broke/i'm broke, i made an impulse purchase, i bought smth again/i bought something again, meow, i fixed my code", "i'm so hungry, such a rat, womp womp sound effect/womp womp, sucks to suck, nom nom nom, this is bussing", "my code doesn't work"], ["Name things I dislike.", "touching her without her consent/touching without consent, accusing her wrongly/being wrongly accused, disrespecting her parents and sister/disrespecting family, boys", "getting told to find a man, fatshaming/fat shaming/being called fat, yelling at her for no reason/yelling for no reason, putting no effort/no effort, marriage", "ucgs, people from school, school, commute, flaking, no friendship reciprocity", "eating loudly, bugs, loud dogs, summer, sweating, south asian toxicity/south asian culture, animal abuse, injustice", "islamophobia"], ["A name I have considered giving my cat?", "Sailor, Luna, Neva", "Mini, Minuit, Midnight, Noodle, Leila, Blubby, Plagg, Nooroo", "Bubble, Salem, Tiny, Saya, Vivienne/Vivian, Aya, Navy, Beanie", "Sana, Mimi, Chat, Cat, Meow, Moon, Cloud, Claude", "Jennie/Nini"], ["Name a show, series, drama or movie I have watched more than once.", "Jessie, shake it up, hidden love, liv and maddie, disney channel shows", "Blackpink House, Good Luck Charlie, the wizards of waverly place, run bts", "never have i ever, penthouse, penthouse 2, penthouse 3, queen of tears", "Produce 101, girls planet 999, twinkling watermelon, lovely runner, princess protection program, victorious", "Violetta"]];
+const $=id=>document.getElementById(id),app=$("app"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let i,picks,timer,end,ac,target=0,view=0;
+const total=()=>picks.reduce((a,p)=>a+T[p.t][2],0);
+function audio(){try{ac=ac||new AudioContext();ac.resume()}catch(e){}}
+function tone(f,d,delay=0,type="sine",v=.05){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function whoosh(t){if(!ac)return;const d=1.6,b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),x=b.getChannelData(0);for(let k=0;k<x.length;k++)x[k]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime;s.buffer=b;f.type="bandpass";f.frequency.setValueAtTime(200,n);f.frequency.exponentialRampToValueAtTime(700+t*600,n+d);g.gain.setValueAtTime(.001,n);g.gain.exponentialRampToValueAtTime(.5,n+.5);g.gain.exponentialRampToValueAtTime(.001,n+d);s.connect(f).connect(g).connect(ac.destination);s.start()}
+const norm=s=>{const n=s.toLowerCase().replace(/['’]/g,"").split(/[^a-z0-9]+/).filter(w=>!["a","an","the","her","me","my"].includes(w)).join("");return /^a{3,}h*$/.test(n)?"aaa":n};
+const near=(a,b)=>{if(a.length<5||/\d/.test(a)||Math.abs(a.length-b.length)>1)return false;let x=0;while(x<a.length&&a[x]===b[x])x++;const l=a.length,m=b.length;return a.slice(x+(l>=m?1:0))===b.slice(x+(m>=l?1:0))};
+function find(g,f){const n=norm(g);for(let t=5;t>0;t--)for(const e of Q[i][t].split(","))if(e.split("/").some(a=>f(norm(a),n)))return{t,label:e.split("/")[0].trim()}}
+const words=s=>s.toLowerCase().replace(/['’]/g,"").split(/[^a-z0-9]+/).filter(w=>w&&!["a","an","the","her","me","my","i","im","with","of","and","is"].includes(w));
+function suggest(g){const w=words(g),out=[];for(let t=5;t>0;t--)for(const e of Q[i][t].split(",")){const alts=e.split("/"),ok=alts.some(a=>{const v=words(a);return near(norm(a),norm(g))||w.length>1&&w.length*2>=v.length&&w.every(y=>v.some(z=>y===z||near(y,z)))});if(ok)out.push({t,label:alts[0].trim()})}return out.slice(0,3)}
+let boom=0;
+function screen(h){boom=0;clearInterval(timer);app.innerHTML=h;scrollTo(0,0)}
+const hud=()=>`<div class="row"><b id="h">${Math.round(view)} ly</b><span>${Math.min(i+1,7)} of 7</span><b>${total()} pts</b></div>`;
+function home(){i=0;picks=[];target=0;screen(`<h1>Supernova</h1><p>7 prompts, 25 seconds each. Rarer answers fly higher.</p><button id="go">▲ Begin ascent ▲</button>`);$("go").onclick=()=>{audio();whoosh(1);question()};$("go").focus({preventScroll:true})}
+function question(){screen(`${hud()}<div class="card"><h2>${Q[i][0]}</h2><small>▲ rarer answers fly higher ▲</small></div><p>The clock starts in <b id="r">3</b></p>`);const go=Date.now()+3000;timer=setInterval(()=>{const l=Math.ceil((go-Date.now())/1000);if(l<=0)answer();else $("r").textContent=l},100)}
+function answer(){screen(`${hud()}<div class="card"><h2>${Q[i][0]}</h2></div><form id="f" class="card"><b id="s">25</b><input id="g" autocomplete="off" aria-label="Your answer" placeholder="Type one answer"><button>Launch</button><div id="bar"></div><p id="m" aria-live="polite">Not listed? Keep trying until time runs out.</p></form><button class="alt" id="skip">Skip round</button>`);
+let sec=25;const run=ms=>{end=Date.now()+ms;timer=setInterval(()=>{const l=end-Date.now(),n=Math.ceil(l/1000);if(l<=0)return finish();$("s").textContent=n;$("bar").style.width=l/250+"%";if(n<=5&&n!==sec)tone(650,.07);sec=n},100)};run(25000);$("g").focus();$("skip").onclick=()=>finish();
+const no=()=>{$("m").textContent="Not on the list. Try again!";const g=$("g");g.classList.remove("shake");void g.offsetWidth;g.classList.add("shake");g.select();tone(150,.18,0,"triangle")};
+$("f").onsubmit=e=>{e.preventDefault();if($("y"))return $("y").click();if(Date.now()>end)return finish();const g=$("g").value.trim();if(!norm(g))return;const hit=find(g,(a,b)=>a===b);if(hit)return finish(hit);const maybe=suggest(g);if(!maybe.length)return no();
+const left=end-Date.now();clearInterval(timer);$("m").innerHTML=`Did you mean… (Enter picks the first)${maybe.map((m,k)=>`<button type="button" id="${k?"y"+k:"y"}">${m.label}</button>`).join("")}<button type="button" class="alt" id="n">Keep typing</button>`;maybe.forEach((m,k)=>$(k?"y"+k:"y").onclick=()=>finish(m));$("n").onclick=()=>{run(left);no()};$("g").oninput=()=>{if($("y")){run(left);$("m").textContent=""}}}}
+function finish(hit){const t=hit?hit.t:0;picks.push({t,label:hit?hit.label:"—"});target=total()*10;
+screen(`${hud()}<div class="card" style="margin-top:28vh;border-color:${T[t][3]}"><h2 class="${t==5?"glow":""}" style="color:${T[t][3]}">${T[t][1]} ${t==5?"You're a Supernova!":T[t][0]}</h2><p>${hit?"“"+hit.label+"”":"No ascent this round."}</p><b>${hit?`+${T[t][2]} pts · up ${T[t][2]*10} ly`:""}</b></div><button id="nx">${i<6?"Ascend ▲":"View results ▲"}</button>`);
+if(t){if(t==5)boom=performance.now();whoosh(t);[330,440,550,t>3?880:660].forEach((f,k)=>tone(f,.4,.9+k*.1,"triangle"))}else tone(110,.45,0,"triangle");$("nx").onclick=()=>++i<7?question():results();$("nx").focus({preventScroll:true})}
+const BANDS=[[1,"0–150","Still in the nebula. So much sky left."],[2,"151–250","Protostar. Warming up."],[3,"251–350","Main sequence. You shine."],[4,"351–449","Red giant. You really know me."],[5,"450+","Supernova. Written in the stars."]];
+function results(){const n=total();
+const chart=`<svg viewBox="0 0 320 180" role="img" aria-label="Points for each round"><g fill="#b4bdee" font-size="10" text-anchor="middle">${[0,25,50,75,100].map(v=>`<path d="M28 ${155-v*1.35}H320" stroke="#41508f" stroke-dasharray="3"/><text x="12" y="${158-v*1.35}">${v}</text>`).join("")}${picks.map((p,k)=>{const X=48+k*42,Y=155-T[p.t][2]*1.35;return`<path d="M${X} 155V${Y}" stroke="${T[p.t][3]}" stroke-width="2"/><text x="${X}" y="${Y+4}" font-size="16">${p.t?T[p.t][1]:"○"}</text><text x="${X}" y="174">${k+1}</text>`}).join("")}</g></svg>`;
+const rounds=picks.map((p,k)=>{const all=[];for(let t=5;t>0;t--)for(const e of Q[k][t].split(","))all.push([t,e.split("/")[0].trim()]);
+return`<details><summary><small>${Q[k][0]}</small><br><b style="color:${T[p.t][3]}">${T[p.t][1]} ${p.label} · ${T[p.t][2]}</b></summary><div class="chips">${[0,5,4,3,2,1].map(t=>`<button data-t="${t}" aria-pressed="${!t}" style="--c:${t?T[t][3]:"#e9ecff"}">${t?T[t][0]:"All"} ${all.filter(a=>!t||a[0]==t).length}</button>`).join("")}</div><input placeholder="Search all answers" aria-label="Search all answers"><div class="list">${all.map(([t,l])=>`<div data-t="${t}" style="color:${T[t][3]}"><span>${T[t][1]} ${l}</span><b>+${T[t][2]}</b></div>`).join("")}</div></details>`}).join("");
+screen(`<div class="card"><h1>${n} / 700</h1><p>${n*10} light-years up</p></div><div class="card"><h2>Ascent log</h2><small>higher = rarer</small>${chart}</div><div class="card"><h2>The bearing</h2>${BANDS.map(([t,r,m],k)=>{const me=k==(n>=450?4:n>350?3:n>250?2:n>150?1:0);return`<div class="band" style="color:${T[t][3]};opacity:${me?1:.5}"><b>${T[t][1]} ${r}</b><span>${m}</span></div>`}).join("")}</div><h2>Every answer</h2><p>Tap a round to open it.</p>${rounds}<button id="cp">Copy my result</button><button class="alt" id="ag">Play again</button>`);
+app.querySelectorAll("details").forEach(d=>{let t=0;const q=d.querySelector("input"),show=()=>d.querySelectorAll(".list div").forEach(r=>r.style.display=(!t||r.dataset.t==t)&&r.textContent.toLowerCase().includes(q.value.toLowerCase())?"":"none");q.oninput=show;d.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{t=+b.dataset.t;d.querySelectorAll(".chips button").forEach(o=>o.setAttribute("aria-pressed",o===b));show()})});
+$("cp").onclick=async()=>{const x=`Supernova: ${n}/700, ${T[BANDS[n>=450?4:n>350?3:n>250?2:n>150?1:0][0]][0]} rank ${picks.map(p=>T[p.t][1]).join("")}`;try{await navigator.clipboard.writeText(x);$("cp").textContent="Copied"}catch(e){$("cp").textContent=x}};$("ag").onclick=home}
+const c=$("c"),x=c.getContext("2d");
+const dots=Array.from({length:90},()=>[Math.random(),Math.random(),Math.random()*2+.5]);
+function frame(){const W=c.width=innerWidth,H=c.height=innerHeight;const gap=target-view;view+=still?gap:gap*.035;if(Math.abs(gap)<1)view=target;const h=$("h");if(h)h.textContent=Math.round(view).toLocaleString()+" ly";
+const k=Math.min(view/3500,1),g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${12-8*k},${24-18*k},${66-40*k})`);g.addColorStop(1,`rgb(${50-40*k},${60-48*k},${130-70*k})`);x.fillStyle=g;x.fillRect(0,0,W,H);
+x.fillStyle="#fff";for(const[a,b,r]of dots){x.globalAlpha=(.3+.3*k)*(still?1:.75+.25*Math.sin(Date.now()/900+a*40));x.fillRect(a*W,(b*H+view*r*.15)%H,r,r+(still?0:Math.min(Math.abs(gap)*.05,30)))}x.globalAlpha=1;
+const orb=(a,y,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(a,y+view*.35,r,0,7);x.fill()};
+for(let n=0;n<6;n++)orb(W*(n*.22%1),H*.86-(n%3)*70,45,"#8f9be033");
+for(let n=0;n<9;n++)orb(W*n/8,H+50,90,"#111a45");
+orb(W*.8,-500,60,"#c79bff66");orb(W*.15,-1300,90,"#ff9f6b55");orb(W*.75,-2200,120,"#8ff3ff33");
+if(boom){const s=(performance.now()-boom)/1000;x.fillStyle=`rgba(0,0,8,${still?.75:Math.min(s*2,.75)})`;x.fillRect(0,0,W,H);
+if(!still)[[.25,.16,"#8ff3ff"],[.75,.13,"#ffd98a"],[.5,.21,"#c79bff"]].forEach(([a,b,col],k)=>{const p=(s-k*.3)/1.1;if(p<0||p>1)return;const r=(1-(1-p)**3)*Math.min(W*.2,110);x.globalAlpha=1-p;x.fillStyle=col;for(let n=0;n<28;n++){const q=n*Math.PI/14,d=r*(n%2?1:.65);x.beginPath();x.arc(W*a+Math.cos(q)*d,H*b+Math.sin(q)*d+p*p*30,2.5,0,7);x.fill()}x.globalAlpha=1})}
+requestAnimationFrame(frame)}
+addEventListener("keydown",e=>{if(e.key==="Enter"&&e.repeat)e.preventDefault()});
+frame();home();
+</script>
+</body>
+</html>
